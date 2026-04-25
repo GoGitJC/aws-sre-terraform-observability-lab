@@ -1,0 +1,4 @@
+aws_region   = "us-east-1"
+project_name = "aws-sre-terraform-observability-lab"
+environment  = "dev"
+alert_email  = "your-email@example.com"
