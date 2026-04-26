@@ -22,7 +22,7 @@ locals {
 }
 
 resource "aws_security_group" "alb" {
-  name        = "${var.project_name}-${var.environment}-alb-sg"
+  name        = "sre-observability-dev-alb-sg"
   description = "Allow HTTP inbound traffic to the ALB."
   vpc_id      = var.vpc_id
 
@@ -43,12 +43,12 @@ resource "aws_security_group" "alb" {
   }
 
   tags = merge(local.common_tags, {
-    Name = "${var.project_name}-${var.environment}-alb-sg"
+    Name = "sre-observability-dev-alb-sg"
   })
 }
 
 resource "aws_security_group" "ec2" {
-  name        = "${var.project_name}-${var.environment}-ec2-sg"
+  name        = "sre-observability-dev-ec2-sg"
   description = "Allow HTTP traffic from ALB to EC2 instances."
   vpc_id      = var.vpc_id
 
@@ -69,24 +69,24 @@ resource "aws_security_group" "ec2" {
   }
 
   tags = merge(local.common_tags, {
-    Name = "${var.project_name}-${var.environment}-ec2-sg"
+    Name = "sre-observability-dev-ec2-sg"
   })
 }
 
 resource "aws_lb" "app" {
-  name               = substr("${var.project_name}-${var.environment}-alb", 0, 32)
+  name               = "sre-observability-dev-alb"
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
   subnets            = var.public_subnet_ids
 
   tags = merge(local.common_tags, {
-    Name = "${var.project_name}-${var.environment}-alb"
+    Name = "sre-observability-dev-alb"
   })
 }
 
 resource "aws_lb_target_group" "app" {
-  name     = substr("${var.project_name}-${var.environment}-tg", 0, 32)
+  name     = "sre-observability-dev-tg"
   port     = 80
   protocol = "HTTP"
   vpc_id   = var.vpc_id
@@ -103,7 +103,7 @@ resource "aws_lb_target_group" "app" {
   }
 
   tags = merge(local.common_tags, {
-    Name = "${var.project_name}-${var.environment}-tg"
+    Name = "sre-observability-dev-tg"
   })
 }
 
@@ -119,7 +119,7 @@ resource "aws_lb_listener" "http" {
 }
 
 resource "aws_launch_template" "app" {
-  name_prefix   = "${var.project_name}-${var.environment}-lt-"
+  name_prefix   = "sre-observability-dev-lt-"
   image_id      = data.aws_ami.amazon_linux.id
   instance_type = "t3.micro"
 
@@ -131,24 +131,24 @@ resource "aws_launch_template" "app" {
     resource_type = "instance"
 
     tags = merge(local.common_tags, {
-      Name = "${var.project_name}-${var.environment}-web"
+      Name = "sre-observability-dev-web"
       Role = "web"
     })
   }
 
   tags = merge(local.common_tags, {
-    Name = "${var.project_name}-${var.environment}-launch-template"
+    Name = "sre-observability-dev-launch-template"
   })
 }
 
 resource "aws_autoscaling_group" "app" {
-  name                = "${var.project_name}-${var.environment}-asg"
-  desired_capacity    = 2
-  min_size            = 2
-  max_size            = 4
-  vpc_zone_identifier = var.public_subnet_ids
-  target_group_arns   = [aws_lb_target_group.app.arn]
-  health_check_type   = "ELB"
+  name                      = "sre-observability-dev-asg"
+  desired_capacity          = 2
+  min_size                  = 2
+  max_size                  = 4
+  vpc_zone_identifier       = var.public_subnet_ids
+  target_group_arns         = [aws_lb_target_group.app.arn]
+  health_check_type         = "ELB"
   health_check_grace_period = 120
 
   launch_template {
@@ -166,7 +166,7 @@ resource "aws_autoscaling_group" "app" {
 
   tag {
     key                 = "Name"
-    value               = "${var.project_name}-${var.environment}-asg-instance"
+    value               = "sre-observability-dev-asg-instance"
     propagate_at_launch = true
   }
 
